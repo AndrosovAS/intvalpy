@@ -1,3 +1,5 @@
+"""Solvers and visualizations for linear interval systems."""
+
 from .boundary_intervals import lineqs, IntLinIncR2, lineqs3D, IntLinIncR3 
 #############################################################################################################
 from .ChebNorm import ChebNorm

@@ -1,3 +1,5 @@
+"""Interval types, elementary functions and array utilities."""
+
 from .abstract import BaseRecFun, LinearConstraint
 #############################################################################################################
 from .elementary_functions import sqrt, exp, log, sin, cos, sign

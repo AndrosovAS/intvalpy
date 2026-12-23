@@ -4,10 +4,7 @@ from ..kernel.abstract import BaseRecFun
 
 
 class Uni(BaseRecFun):
-    """
-    To check the interval system of linear equations for its weak compatibility,
-    the recognizing functional Uni should be used.
-    """
+    """Evaluate the Uni functional for weak compatibility."""
 
     @staticmethod
     def _constituent(A, b, x, weight=None):

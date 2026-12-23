@@ -6,13 +6,16 @@ from ..kernel.real_intervals import Interval
 
 class KeyWrapper:
     def __init__(self, iterable, key):
+        """Expose the search keys of a sequence for binary insertion."""
         self.it = iterable
         self.key = key
 
     def __getitem__(self, i):
+        """Return the search key at the requested position."""
         return self.key(self.it[i])
 
     def __len__(self):
+        """Return the number of items in the wrapped sequence."""
         return len(self.it)
 
 

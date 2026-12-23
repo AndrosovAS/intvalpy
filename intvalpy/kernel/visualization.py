@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 class IPlot:
 
     def __init__(self, figsize=(8, 8)):
+        """Store the default figure size in inches."""
         self.figsize = figsize
 
 
