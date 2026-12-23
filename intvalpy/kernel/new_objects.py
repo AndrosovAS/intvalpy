@@ -1,6 +1,6 @@
 import numpy as np
 
-from .real_intervals import Interval, single_type, INTERVAL_CLASSES
+from .real_intervals import Interval
 
 
 def zeros(shape):

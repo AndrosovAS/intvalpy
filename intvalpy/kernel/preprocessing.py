@@ -1,11 +1,9 @@
 import numpy as np
 from numbers import Number
 
-import itertools
 from collections.abc import Sequence
 
 from .real_intervals import Interval, ArrayInterval, single_type, INTERVAL_CLASSES, ARITHMETICS
-from .new_objects import zeros
 
 infinity = float('inf')
 nan = np.nan
