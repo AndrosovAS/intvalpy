@@ -62,11 +62,10 @@ def Krawczyk(func, J, x0, maxiter=2000, tol=1e-12):
             return c - LAMBDA * asinterval(func(c)) + B * (X-c)
 
         else:
-            n, m = L.shape
+            n = L.shape[0]
             LAMBDA = np.linalg.inv(L.to_float().mid)
 
             B = np.eye(n) - LAMBDA @ L
-            w, _ = np.linalg.eigh(B.to_float().mag)
             return c - LAMBDA @ func(c) + B @ (X-c)
 
     if not (0 in func(x0)):

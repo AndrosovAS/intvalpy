@@ -5,96 +5,91 @@ from .real_intervals import Interval, ARITHMETICS
 
 
 def sqrt(x):
-    """
-    Interval enclosure of the square root intrinsic over an interval.
+    """Return an interval enclosure of sqrt(x).
 
-    Parameters:
+    Parameters
+    ----------
+    x : Interval
+        The values whose square-roots are required.
 
-        x: Interval
-            The values whose square-roots are required.
+    Returns
+    -------
+    out : Interval
+        An array of the same shape as x, containing the interval enclosure of the square root
+        of each element in x.
 
-
-    Returns:
-
-        out: Interval
-            An array of the same shape as x, containing the interval enclosure of the square root
-            of each element in x.
     """
     x = asinterval(x)
     return np.sqrt(x)
 
 def exp(x):
-    """
-    Interval enclosure of the exponential intrinsic over an interval.
+    """Return an interval enclosure of exp(x).
 
-    Parameters:
+    Parameters
+    ----------
+    x : Interval
+        The values to take the exponent from.
 
-        x: Interval
-            The values to take the exponent from.
+    Returns
+    -------
+    out : Interval
+        An array of the same shape as x, containing the interval enclosure of the exponential
+        of each element in x.
 
-
-    Returns:
-
-        out: Interval
-            An array of the same shape as x, containing the interval enclosure of the exponential
-            of each element in x.
     """
     x = asinterval(x)
     return np.exp(x)
 
 def log(x):
-    """
-    Interval enclosure of the natural logarithm intrinsic over an interval.
+    """Return an interval enclosure of log(x).
 
-    Parameters:
+    Parameters
+    ----------
+    x : Interval
+        The values to take the natural logarithm from.
 
-        x: Interval
-            The values to take the natural logarithm from.
+    Returns
+    -------
+    out : Interval
+        An array of the same shape as x, containing the interval enclosure of the natural logarithm
+        of each element in x.
 
-
-    Returns:
-
-        out: Interval
-            An array of the same shape as x, containing the interval enclosure of the natural logarithm
-            of each element in x.
     """
     x = asinterval(x)
     return np.log(x)
 
 def sin(x):
-    """
-    Interval enclosure of the sin intrinsic over an interval.
+    """Return an interval enclosure of sin(x).
 
-    Parameters:
+    Parameters
+    ----------
+    x : Interval
+        The values to take the sin from.
 
-        x: Interval
-            The values to take the sin from.
+    Returns
+    -------
+    out : Interval
+        An array of the same shape as x, containing the interval enclosure of the sin
+        of each element in x.
 
-
-    Returns:
-
-        out: Interval
-            An array of the same shape as x, containing the interval enclosure of the sin
-            of each element in x.
     """
     x = asinterval(x)
     return np.sin(x)
 
 def cos(x):
-    """
-    Interval enclosure of the cos intrinsic over an interval.
+    """Return an interval enclosure of cos(x).
 
-    Parameters:
+    Parameters
+    ----------
+    x : Interval
+        The values to take the cos from.
 
-        x: Interval
-            The values to take the cos from.
+    Returns
+    -------
+    out : Interval
+        An array of the same shape as x, containing the interval enclosure of the cos
+        of each element in x.
 
-
-    Returns:
-
-        out: Interval
-            An array of the same shape as x, containing the interval enclosure of the cos
-            of each element in x.
     """
     x = asinterval(x)
     return np.cos(x)

@@ -1,6 +1,6 @@
 import numpy as np
 
-from .real_intervals import Interval, ARITHMETICS, INTERVAL_CLASSES
+from .real_intervals import ARITHMETICS, INTERVAL_CLASSES
 from .preprocessing import asinterval
 
 
@@ -13,23 +13,23 @@ nan = np.nan
 
 
 def dist(x, y, order=infinity):
+    """Метрика в интервальных пространствах.
+
+    Parameters
+    ----------
+    x, y : Interval
+        Интервалы, между которыми необходимо рассчитать dist.
+        В случае многомерности операндов вычисляется мультиметрика.
+    order : int
+        Задаются различные метрики. По умолчанию используется
+        Чебышёвское расстояние.
+
+    Returns
+    -------
+    out : float
+        Возвращается расстояние между входными операндами.
+
     """
-    Метрика в интервальных пространствах.
-
-    Parameters:
-                a, b: Interval
-                    Интервалы между которыми необходимо рассчитать dist.
-                    В случае многомерности операндов вычисляется мультиметрика.
-
-                order: int
-                    Задаются различные метрики. По умолчанию используется
-                    Чебышёвское расстояние.
-
-    Returns:
-                out: float
-                    Возвращается расстояние между входными операндами.
-    """
-
     def cheb(x, y):
         return np.maximum(abs(x.a - y.a), abs(x.b - y.b))
 
@@ -42,32 +42,28 @@ def dist(x, y, order=infinity):
 
 
 def diag(v, k=0):
+    """Extract a diagonal or construct a diagonal interval array.
+
+    Parameters
+    ----------
+    v : Interval
+        If v is a 2-D interval array, return a copy of its k-th diagonal.
+        If v is a 1-D interval array, return a 2-D interval array with v on the k-th diagonal.
+    k : int, optional
+        Diagonal in question. Use k>0 for diagonals above the main diagonal, and k<0 for diagonals
+        below the main diagonal. By default, k=0.
+
+    Returns
+    -------
+    out : Interval
+        The extracted diagonal or constructed diagonal interval array.
+
     """
-    Extract a diagonal or construct a diagonal interval array.
-
-    Parameters:
-
-        v: Interval
-            If v is a 2-D interval array, return a copy of its k-th diagonal.
-            If v is a 1-D interval array, return a 2-D interval array with v on the k-th diagonal.
-
-        k: int, optional
-            Diagonal in question. Use k>0 for diagonals above the main diagonal, and k<0 for diagonals
-            below the main diagonal. By default, k=0.
-
-    Returns:
-
-        out: Interval
-            The extracted diagonal or constructed diagonal interval array.
-    """
-
     return asinterval(np.diag(v.data, k=k))
 
 
 def compmat(A):
-    """
-    Компарант интервальной матрицы
-    """
+    """Вычисляет компарант интервальной матрицы."""
     Amag = A.mag
     Amig = A.mig
     return np.array([
@@ -84,7 +80,7 @@ def isnan(x):
         return _isnan(x)
     else:
         return np.vectorize(_isnan)(x.data)
-    
+
 
 def wid(x):
     def _wid(x):
@@ -92,14 +88,14 @@ def wid(x):
             return x.wid
         else:
             return float(x)
-    
+
     if hasattr(x, '__iter__'):
         if isinstance(x, INTERVAL_CLASSES):
             x = x.data
         return np.vectorize(_wid)(x)
     else:
         return _wid(x)
-    
+
 
 def mid(x):
     def _mid(x):
@@ -107,14 +103,14 @@ def mid(x):
             return x.mid
         else:
             return float(x)
-    
+
     if hasattr(x, '__iter__'):
         if isinstance(x, INTERVAL_CLASSES):
             x = x.data
         return np.vectorize(_mid)(x)
     else:
         return _mid(x)
-    
+
 
 def rad(x):
     def _rad(x):
@@ -122,14 +118,14 @@ def rad(x):
             return x.rad
         else:
             return 0.0
-    
+
     if hasattr(x, '__iter__'):
         if isinstance(x, INTERVAL_CLASSES):
             x = x.data
         return np.vectorize(_rad)(x)
     else:
         return _rad(x)
-    
+
 
 def inf(x):
     def _inf(x):
@@ -137,14 +133,14 @@ def inf(x):
             return x.inf
         else:
             return float(x)
-    
+
     if hasattr(x, '__iter__'):
         if isinstance(x, INTERVAL_CLASSES):
             x = x.data
         return np.vectorize(_inf)(x)
     else:
         return _inf(x)
-    
+
 
 def sup(x):
     def _sup(x):
@@ -152,14 +148,14 @@ def sup(x):
             return x.sup
         else:
             return float(x)
-    
+
     if hasattr(x, '__iter__'):
         if isinstance(x, INTERVAL_CLASSES):
             x = x.data
         return np.vectorize(_sup)(x)
     else:
         return _sup(x)
-    
+
 
 def mag(x):
     def _mag(x):
@@ -167,7 +163,7 @@ def mag(x):
             return x.mag
         else:
             return float(abs(x))
-    
+
     if hasattr(x, '__iter__'):
         if isinstance(x, INTERVAL_CLASSES):
             x = x.data
@@ -182,7 +178,7 @@ def khi(x):
             return x.khi
         else:
             return 1
-    
+
     if hasattr(x, '__iter__'):
         if isinstance(x, INTERVAL_CLASSES):
             x = x.data

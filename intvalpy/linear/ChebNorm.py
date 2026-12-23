@@ -8,9 +8,8 @@ from ..kernel.abstract import BaseRecFun
 
 
 class ChebNorm:
-    """
-    To calculate the Chebyshev norm of linear equation system residual.
-    """
+    """Compute the Chebyshev norm of the residual of a linear system."""
+
     @staticmethod
     def constituent(A, b, x, weight=None):
         if weight is None:
@@ -35,12 +34,12 @@ class ChebNorm:
     @staticmethod
     def __calc_opt_A(x, infA, supA, bm):
         A_opt = np.zeros_like(infA)
-        for j in range(len(bm)):
+        for j, midpoint in enumerate(bm):
             x_min = ChebNorm.__calc_lp_on_box(x, infA[j], supA[j])
             f_min = x_min @ x
             x_max = ChebNorm.__calc_lp_on_box(-x, infA[j], supA[j])
             f_max = x_max @ (-x)
-            if bm[j] - f_min >= f_max - bm[j]:
+            if midpoint - f_min >= f_max - midpoint:
                 A_opt[j] = x_min
             else:
                 A_opt[j] = x_max

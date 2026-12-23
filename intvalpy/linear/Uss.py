@@ -4,10 +4,7 @@ from ..kernel.abstract import BaseRecFun
 
 
 class Uss(BaseRecFun):
-    """
-    To check the interval system of linear equations for its weak compatibility,
-    the recognizing functional Uss should be used.
-    """
+    """Evaluate the Uss functional for weak compatibility."""
 
     @staticmethod
     def _constituent(A, b, x, weight=None):

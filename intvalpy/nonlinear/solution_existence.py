@@ -1,4 +1,4 @@
-from intvalpy.utils import zeros
+from ..kernel.new_objects import zeros
 
 
 def miranda(func, x):

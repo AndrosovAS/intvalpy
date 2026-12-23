@@ -1,13 +1,13 @@
-﻿# Interval library in Python
+# Interval library in Python
 
-The Python module implements an algebraically closed interval arithmetic for interval computations, solving interval systems of both
-linear and nonlinear equations, and visualizing solution sets for interval systems of equations.
+The Python module implements an algebraically closed interval arithmetic for
+interval computations, solving interval systems of both linear and nonlinear
+equations, and visualizing solution sets for interval systems of equations.
 
-For details, see the complete documentation on [API](https://intvalpy.readthedocs.io/ru/latest/index.html).
+For details, see the complete
+[API documentation](https://intvalpy.readthedocs.io/ru/latest/index.html).
 
-
-Links
------
+## Links
 
 * [Article about the library](<https://www.researchgate.net/publication/371587916_IntvalPy_-_a_Python_Interval_Computation_Library>)
 
@@ -21,45 +21,63 @@ Links
 
 * [PyPI package](<https://pypi.org/project/intvalpy/>)
 
-* A detailed [monograph](<http://www.nsc.ru/interval/Library/InteBooks/SharyBook.pdf>) on interval theory
+* [Monograph on interval theory][book]
 
+[book]: <http://www.nsc.ru/interval/Library/InteBooks/SharyBook.pdf>
 
 ## Installation
 
-Ensure you have all the system-wide dependencies installed, then install the module using pip:
-```
+Ensure you have all the system-wide dependencies installed, then install the
+module using pip.
+
+```bash
 pip install intvalpy
 ```
 
 ## Examples
 
-### Data Fitting:
+### Data Fitting
 
-Suppose the quantity $y$ of interest is described by a function on the variables $x_1, \ldots, x_m$, and this function is
+Suppose the quantity $y$ of interest is described by a function on the
+variables $x_1, \ldots, x_m$, and this function is
 
 $$ y = f(x, \beta) $$
 
-where $f$ is a fixed expression depending on the vector of independent variables $x = (x_1, \ldots, x_m)$ and the vector of parameters 
-$\beta = (\beta_1, \ldots, \beta_p)$. We want to find the values of the parameters $\beta_1, \ldots, \beta_p$ that best fit 
-the set of values of $x$ and $y$ obtained from measurements or observations of the functional dependency of interest.
+where $f$ is a fixed expression depending on the vector of independent
+variables $x = (x_1, \ldots, x_m)$ and the vector of parameters
+$\beta = (\beta_1, \ldots, \beta_p)$. We want to find the values of the
+parameters
+$\beta_1, \ldots, \beta_p$ that best fit the set of values of $x$ and $y$
+obtained from measurements or observations of the functional dependency of
+interest.
 
-Suppose that $n$ values $y^{(i)}$ of the function on sets of arguments $(x_1^{(i)}, \ldots, x_m^{(i)})$ were obtained by observations, 
-where $i = 1, 2, \ldots, n$ is the observation index. The problem statement implies that the equalities
+Suppose that $n$ values $y^{(i)}$ of the function on sets of arguments
+$(x_1^{(i)}, \ldots, x_m^{(i)})$ were obtained by observations, where
+$i = 1, 2, \ldots, n$ is the observation index. The problem statement implies
+that the equalities
 
-$$ y^{(i)} = f(x_1^{(i)}, \ldots, x_m^{(i)}, \beta_1, \ldots, \beta_p), \quad i = 1, 2, \ldots, n, $$
+$$
+y^{(i)} = f(x_1^{(i)}, \ldots, x_m^{(i)}, \beta_1, \ldots, \beta_p),
+\quad i = 1, 2, \ldots, n,
+$$
 
-should be fulfilled, which form a system of equations in the unknowns $\beta_1, \ldots, \beta_p$. By solving 
-this system, we can find the desired values of the parameters that define the functional dependency. However in practice, 
-this system of equations typically lacks traditional solutions due to data errors resulting from inaccurate measurements 
-and uncontrolled external influences. The error may be due to data aggregation or limited amount of data, etc. 
-In such cases, a generalized solution to the resulting system of equations (like a pseudosolution) is typically 
-sought often using probability-theoretic models of data errors. However, in practice the probability distributions 
-of these errors are rarely known precisely, although some assumptions are usually made regarding their characteristics.
+should be fulfilled, which form a system of equations in the unknowns
+$\beta_1, \ldots, \beta_p$. By solving this system, we can find the desired
+values of the parameters that define the functional dependency. However in
+practice, this system of equations typically lacks traditional solutions due
+to data errors resulting from inaccurate measurements and uncontrolled
+external influences. The error may be due to data aggregation or limited
+amount of data, etc. In such cases, a generalized solution to the resulting
+system of equations (like a pseudosolution) is typically sought often using
+probability-theoretic models of data errors. However, in practice the
+probability distributions of these errors are rarely known precisely, although
+some assumptions are usually made regarding their characteristics.
 
-The following outlines an approach to estimating the parameters of a function, which leverages the principles 
-and methods of interval analysis. This approach enables the reconstruction of a function using only information 
-about the maximum possible error in the data, without requiring any knowledge or assumptions about the probability 
-distributions of the errors.
+The following outlines an approach to estimating the parameters of a function,
+which leverages the principles and methods of interval analysis. This approach
+enables the reconstruction of a function using only information about the
+maximum possible error in the data, without requiring any knowledge or
+assumptions about the probability distributions of the errors.
 
 ```python
 import numpy as np
@@ -87,9 +105,9 @@ def noise_distribution(n_samples, intensity=0.7, seed=42):
     return base_noise + impulse_noise + 0.4*cluster_noise
 
 # Original function
-def f(x): 
+def f(x):
     return -5.24 + x*np.sin(x)
-    
+
 # Data generation
 np.random.seed(41)
 x = np.sort(np.random.uniform(0.1, 9.9, 100))
@@ -127,22 +145,32 @@ y_fact = f(ox)
 
 # Visualization results
 fig, ax = plt.subplots(nrows=1, ncols=1, figsize=(10, 3.5))
-x_plt = np.array([ip.inf(df['x']), ip.inf(df['x']), ip.sup(df['x']), ip.sup(df['x'])])
-y_plt = np.array([ip.inf(df['y']), ip.sup(df['y']), ip.sup(df['y']), ip.inf(df['y'])])
-ax.fill(x_plt, y_plt, color='lightgray', alpha=0.6, fill=True, label='Interval uncertainty')
+x_plt = np.array([
+    ip.inf(df['x']), ip.inf(df['x']), ip.sup(df['x']), ip.sup(df['x'])
+])
+y_plt = np.array([
+    ip.inf(df['y']), ip.sup(df['y']), ip.sup(df['y']), ip.inf(df['y'])
+])
+ax.fill(x_plt, y_plt, color='lightgray', alpha=0.6, fill=True,
+        label='Interval uncertainty')
 plt.scatter(x_noisy, y_noisy, alpha=0.7, color='black', s=8, label='Noisy data')
-plt.plot(ox, y_pred, color='steelblue', ls='--', alpha=1, linewidth=2, label='Fitted fucntion')
-plt.plot(ox, y_fact, color='crimson', ls='-', alpha=0.7, linewidth=1.8, label='Original function')
+plt.plot(ox, y_pred, color='steelblue', ls='--', alpha=1, linewidth=2,
+         label='Fitted function')
+plt.plot(ox, y_fact, color='crimson', ls='-', alpha=0.7, linewidth=1.8,
+         label='Original function')
 handles, labels = ax.get_legend_handles_labels()
 by_label = dict(zip(labels, handles))
 ax.legend(by_label.values(), by_label.keys(), loc='lower right')
 ```
+
 ![FittedModel](https://raw.githubusercontent.com/AndrosovAS/intvalpy/master/examples/FittedModel.png)
 
 ### Visualizing solution sets
 
-For a system of linear inequalities of the form ``A * x >= b``, or for an interval system of linear algebraic equations ``A * x = b``,
-the solution sets are known to be polyhedral sets, which may be convex or non‑convex. We can visualize them and display all their vertices.
+For a system of linear inequalities of the form ``A * x >= b``, or for an
+interval system of linear algebraic equations ``A * x = b``, the solution sets
+are known to be polyhedral sets, which may be convex or non‑convex. We can
+visualize them and display all their vertices.
 
 ```python
 import intvalpy as ip
@@ -155,12 +183,14 @@ fig, ax = iplt.subplots(nrows=2, ncols=2)
 
 
 #########################################################################
-A, b = ip.Shary(2)
+A, b = ip.Shary_system(2)
 shary_uni = ip.IntLinIncR2(A, b, show=False)
 shary_tol = ip.IntLinIncR2(A, b, consistency='tol', show=False)
 
 axindex = (0, 0)
-ax[axindex].set_title('United and tolerable solution sets for the Shary interval system')
+ax[axindex].set_title(
+    'United and tolerable solution sets for the Shary interval system'
+)
 ax[axindex].title.set_size(15)
 iplt.IntLinIncR2(shary_uni, color='gray', alpha=0.5, s=0, axindex=axindex)
 iplt.IntLinIncR2(shary_tol, color='blue', alpha=0.3, s=10, axindex=axindex)
@@ -210,30 +240,36 @@ ax[axindex].set_title('Interval scatterplot')
 ax[axindex].title.set_size(15)
 iplt.scatter(x, y, color='gray', alpha=0.7, s=10, axindex=axindex)
 ```
+
 ![SolSet](https://raw.githubusercontent.com/AndrosovAS/intvalpy/master/examples/SolSet.png)
 
-One can also create a three-dimensional (or two-dimensional) slice of an N‑dimensional figure to visualize the solution set,
-keeping N‑3 (or N‑2) parameters fixed. A concrete implementation of this algorithm is provided in the examples.
+One can also create a three-dimensional (or two-dimensional) slice of an
+N‑dimensional figure to visualize the solution set, keeping N‑3 (or N‑2)
+parameters fixed. A concrete implementation of this algorithm is provided in
+the examples.
 
+### External decision evaluation
 
-### External decision evaluation:
-
-To obtain an optimal outer estimate of the united solution set of an interval system of linear algebraic equations (ISLAE), 
-a hybrid method based on splitting PSS solutions is implemented. As the problem is NP‑hard, the solution process can be terminated 
-after a specified number of iterations. PSS methods are consistently guaranteeing -- that is, if the process is stopped after 
-any number of iterations, the resulting approximate estimate still meets the required estimation criterion.
+To obtain an optimal outer estimate of the united solution set of an interval
+system of linear algebraic equations (ISLAE), a hybrid method based on
+splitting PSS solutions is implemented. As the problem is NP‑hard, the
+solution process can be terminated after a specified number of iterations. PSS
+methods are consistently guaranteeing -- that is, if the process is stopped
+after any number of iterations, the resulting approximate estimate still meets
+the required estimation criterion.
 
 ```python
 import intvalpy as ip
 
-A, b = ip.Shary(12, N=12, alpha=0.23, beta=0.35)
+A, b = ip.Shary_system(12, N=12, alpha=0.23, beta=0.35)
 pss = ip.linear.PSS(A, b)
 print('pss: ', pss)
 ```
 
-### Interval system of nonlinear equations:
+### Interval system of nonlinear equations
 
-For nonlinear systems, the simplest multidimensional interval methods — namely, those of Krawczyk and Hansen‑Sengupta — are implemented.
+For nonlinear systems, the simplest multidimensional interval methods —
+namely, those of Krawczyk and Hansen‑Sengupta — are implemented.
 
 ```python
 import intvalpy as ip
@@ -243,7 +279,7 @@ def f(x):
     return ip.asinterval([x[0]**2 + x[1]**2 - 1 - ip.Interval(-epsilon, epsilon),
                           x[0] - x[1]**2])
 
-def J(x):    
+def J(x):
     result = [[2*x[0], 2*x[1]],
               [1, -2*x[1]]]
     return ip.asinterval(result)
@@ -251,10 +287,11 @@ def J(x):
 ip.nonlinear.HansenSengupta(f, J, ip.Interval([0.5,0.5],[1,1]))
 ```
 
-The library also provides the simplest interval global optimization algorithm:
+The library also provides an interval algorithm for global optimization.
 
 ```python
 import intvalpy as ip
+import numpy as np
 
 def levy(x):
     z = 1 + (x - 1) / 4
@@ -268,8 +305,7 @@ x = ip.Interval([-5]*N, [5]*N)
 ip.nonlinear.globopt(levy, x, tol=1e-14)
 ```
 
-
 ## Citation
 
-\textsc{Androsov A.S., Shary S.P.} IntvalPy --- A Python Interval Computation Library \\\ Vest. Novosib. Gos. Univ., 
-Ser. Inf. Tekhnol. -- 2022. -- Vol.~20, No.~4. -- P.~5--23.
+Androsov A.S., Shary S.P. IntvalPy — A Python Interval Computation Library.
+Vest. Novosib. Gos. Univ., Ser. Inf. Tekhnol. 2022. Vol. 20, No. 4, pp. 5–23.

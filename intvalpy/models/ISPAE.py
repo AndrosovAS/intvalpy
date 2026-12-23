@@ -8,25 +8,25 @@ from ..kernel.preprocessing import asinterval
 
 
 class ISPAE(object):
-    """
-    Interval System of Polynomial Algebraic Equations (ISPAE).
+    """Interval System of Polynomial Algebraic Equations (ISPAE).
+
     This class implements a linear interval additive model for regression tasks.
     It supports various polynomial bases and interval arithmetic for handling uncertainty in data.
     """
 
     def __init__(self, alpha=0, beta=1, basis='monom'):
-        """
-        Initialize the ISPAE model.
+        """Initialize the ISPAE model.
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         alpha : float, optional
             Smoothing parameter for weights (default: 0).
         beta : float, optional
             Scaling parameter for weights (default: 1).
         basis : str, optional
-            Type of polynomial basis to use. 
+            Type of polynomial basis to use.
             Options: 'monom', 'chebyshev', 'hermite', 'laguerre', 'legendre' (default: 'monom').
+
         """
         self.alpha = alpha
         self.beta = beta
@@ -41,24 +41,24 @@ class ISPAE(object):
         }
         self.basis = self.__bases[basis]
 
-    
-    def _wrap_norm(self, residual, norm):
-        """
-        Compute the objective function value and indices based on the specified norm.
 
-        Parameters:
-        -----------
+    def _wrap_norm(self, residual, norm):
+        """Compute the objective function value and indices based on the specified norm.
+
+        Parameters
+        ----------
         residual : np.ndarray
             Residual values.
         norm : str
             Norm type. Options: 'inf' (infinity norm), 'l1' (L1 norm).
 
-        Returns:
-        --------
+        Returns
+        -------
         obj : float
             Objective function value.
         mcs : list or range
             Indices of residuals contributing to the objective.
+
         """
         if norm == 'inf':
             mcs = [np.argmin(residual)]
@@ -68,13 +68,12 @@ class ISPAE(object):
             obj = np.sum(residual)
         return obj, mcs
 
-        
-    def value_of_one_col(self, beta, x, deg=None):
-        """
-        Compute the interval value of a polynomial for a single feature column.
 
-        Parameters:
-        -----------
+    def value_of_one_col(self, beta, x, deg=None):
+        """Compute the interval value of a polynomial for a single feature column.
+
+        Parameters
+        ----------
         beta : np.ndarray
             Coefficients of the polynomial.
         x : Interval or np.ndarray
@@ -82,10 +81,11 @@ class ISPAE(object):
         deg : np.ndarray, optional
             Degrees of the polynomial basis (default: None).
 
-        Returns:
-        --------
+        Returns
+        -------
         res : Interval
             Interval value of the polynomial.
+
         """
         # Extract interval bounds
         infs, sups = np.array([inf(x)]).flatten(), np.array([sup(x)]).flatten()
@@ -96,11 +96,14 @@ class ISPAE(object):
             basis = np.array([self.basis(k) for k in range(1, len(beta) + 1)])
         else:
             deg = np.array([deg]).flatten()
-            assert len(deg) == len(beta), "Degree array length must match beta coefficients."
+            if len(deg) != len(beta):
+                raise ValueError("Degree array length must match beta coefficients.")
             basis = np.array([self.basis(d) for d in deg])
 
         # Compute polynomial and its roots
         poly = beta @ basis
+        if not callable(poly):
+            raise TypeError('Expected a callable polynomial. Check the coefficients and degrees.')
         roots = poly.deriv(1).roots().real
 
         # Evaluate polynomial at interval bounds and roots
@@ -123,22 +126,22 @@ class ISPAE(object):
         ])
         return res
 
-    
-    def value(self, beta, dataframe):
-        """
-        Compute the interval value of the polynomial for all feature columns.
 
-        Parameters:
-        -----------
+    def value(self, beta, dataframe):
+        """Compute the interval value of the polynomial for all feature columns.
+
+        Parameters
+        ----------
         beta : np.ndarray
             Coefficients of the polynomial.
         dataframe : pd.DataFrame
             Input data.
 
-        Returns:
-        --------
+        Returns
+        -------
         sum(vals_by_cols) : Interval
             Sum of interval values for all columns.
+
         """
         vals_by_cols = [
             self.value_of_one_col(beta[sum(self.order[:k]): sum(self.order[:k + 1])], dataframe[col])
@@ -146,13 +149,12 @@ class ISPAE(object):
         ]
         return sum(vals_by_cols)
 
-    
-    def _uni_calcfg_extend(self, beta, X_train, infX, supX, Xm, Xr, ym, yr, weight, norm):
-        """
-        Compute objective and subgradient for the 'Uni' objective function.
 
-        Parameters:
-        -----------
+    def _uni_calcfg_extend(self, beta, X_train, infX, supX, Xm, Xr, ym, yr, weight, norm):
+        """Compute objective and subgradient for the 'Uni' objective function.
+
+        Parameters
+        ----------
         beta : np.ndarray
             Coefficients of the polynomial.
         X_train : pd.DataFrame
@@ -168,12 +170,13 @@ class ISPAE(object):
         norm : str
             Norm type.
 
-        Returns:
-        --------
+        Returns
+        -------
         obj : float
             Objective function value.
         sub_diff : np.ndarray
             Subgradient of the objective.
+
         """
         index = beta >= 0
         centered_mval = ym - self.value(beta, X_train)
@@ -194,13 +197,12 @@ class ISPAE(object):
             sub_diff = sub_diff + diff
         return -obj, -sub_diff
 
-        
-    def _tol_calcfg_extend(self, beta, X_train, infX, supX, Xm, Xr, ym, yr, weight, norm):
-        """
-        Compute objective and subgradient for the 'Tol' objective function.
 
-        Parameters:
-        -----------
+    def _tol_calcfg_extend(self, beta, X_train, infX, supX, Xm, Xr, ym, yr, weight, norm):
+        """Compute objective and subgradient for the 'Tol' objective function.
+
+        Parameters
+        ----------
         beta : np.ndarray
             Coefficients of the polynomial.
         X_train : pd.DataFrame
@@ -216,12 +218,13 @@ class ISPAE(object):
         norm : str
             Norm type.
 
-        Returns:
-        --------
+        Returns
+        -------
         obj : float
             Objective function value.
         sub_diff : np.ndarray
             Subgradient of the objective.
+
         """
         index = beta >= 0
         centered_mval = ym - self.value(beta, X_train)
@@ -238,20 +241,20 @@ class ISPAE(object):
             sub_diff = sub_diff + diff
         return -obj, -sub_diff
 
-    
-    def _expand_dataframe(self, dataframe):
-        """
-        Expand the input dataframe using the polynomial basis.
 
-        Parameters:
-        -----------
+    def _expand_dataframe(self, dataframe):
+        """Expand the input dataframe using the polynomial basis.
+
+        Parameters
+        ----------
         dataframe : pd.DataFrame
             Input data.
 
-        Returns:
-        --------
+        Returns
+        -------
         X_expand : pd.DataFrame
             Expanded dataframe with polynomial features.
+
         """
         X_expand = pd.DataFrame()
         nit = 0
@@ -261,7 +264,7 @@ class ISPAE(object):
                 nit = nit + 1
         return X_expand
 
-    
+
     def fit(
             self,
             X_train,
@@ -274,11 +277,10 @@ class ISPAE(object):
             bias=True,
             **kwargs
     ):
-        """
-        Fit the ISPAE model to the training data.
+        """Fit the ISPAE model to the training data.
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         X_train : pd.DataFrame or np.ndarray
             Training data (features).
         y_train : Interval or np.ndarray
@@ -298,6 +300,7 @@ class ISPAE(object):
             If True, a constant term is added to the polynomial (default: True).
         **kwargs : dict
             Additional arguments for the optimizer ralgb5.
+
         """
         # Initialize training data
         X_train = pd.DataFrame(X_train)
@@ -309,13 +312,17 @@ class ISPAE(object):
 
         # Validate and set polynomial order
         if hasattr(order, '__iter__'):
-            assert len(order) == m, "Order array size must match the number of features."
+            if len(order) != m:
+                raise ValueError("Order array size must match the number of features.")
         else:
             order = np.full(m, order)
         self.order = np.array(order)
 
         if self.bias:
             self.order = np.append([1], self.order)
+
+        if not (self.order >= 1).all():
+            raise ValueError("Order must be greater than or equal to 1.")
 
         # Expand the dataframe with polynomial features
         X_expand = self._expand_dataframe(X_train)
@@ -325,8 +332,8 @@ class ISPAE(object):
         del X_expand
 
         # Validate dimensions
-        assert n == len(ym), "Matrix and target vector dimensions do not match."
-        assert (self.order >= 1).all(), "Order must be greater than or equal to 1."
+        if n != len(ym):
+            raise ValueError("Matrix and target vector dimensions do not match.")
 
         # Initialize coefficients
         if x0 is None:
@@ -341,7 +348,8 @@ class ISPAE(object):
             else:
                 x0 = np.zeros(infX.shape[1])
         else:
-            assert sum(self.order) == len(x0), "Initial guess x0 must match the order."
+            if sum(self.order) != len(x0):
+                raise ValueError("Initial guess x0 must match the order.")
             x0 = np.copy(x0)
         beta0 = x0
 
@@ -372,23 +380,23 @@ class ISPAE(object):
             'ccode': ccode
         }
 
-    
-    def predict(self, X_test):
-        """
-        Predict target intervals for the test data.
 
-        Parameters:
-        -----------
+    def predict(self, X_test):
+        """Predict target intervals for the test data.
+
+        Parameters
+        ----------
         X_test : pd.DataFrame or np.ndarray
             Test data (features).
 
-        Returns:
-        --------
+        Returns
+        -------
         predictions : Interval
             Predicted target intervals.
+
         """
         X_test = pd.DataFrame(X_test)
-        n, m = X_test.shape
+        n = len(X_test)
         if self.bias:
             X_test.insert(loc=0, column='bias', value=[1]*n)
         return self._expand_dataframe(X_test) @ self.estimator['xr']

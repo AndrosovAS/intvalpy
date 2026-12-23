@@ -4,26 +4,24 @@ from ..kernel.real_intervals import Interval
 
 
 def Neumaier(A, b, y, w = None):
-    """
-        Calculation of the estimates of the tolerable solution sets of ISLAE
-            Ax = b
-        using Neumaier method.
+    """Estimate the tolerable solution set around y by the Neumaier method.
 
-        Parameters:
-            A: Interval
-                The input interval matrix of ISLAE
+    Parameters
+    ----------
+    A : Interval
+        The input interval matrix of ISLAE
+    b : Interval
+        The interval vector of the right part of the ISLAE.
+    y : np.array
+        The center around which the estimation takes place
+    w : np.array, optional
+        Weights of each direction
 
-            b: Interval
-                The interval vector of the right part of the ISLAE.
+    Returns
+    -------
+    out : Interval
+        Interval estimate of the tolerable solution set centered at y.
 
-            y: np.array
-                The center around which the estimation takes place
-
-            w: np.array, optional
-                Weights of each direction
-        Returns:
-            out: Interval
-                Returns an optimal interval vector, which means an external estimate of the united solution set.
     """
     if(A.shape[0] != len(b)):
         raise Exception(f"Inconsistent dimensions matrix ({A.shape}) and right side ({len(b)})")

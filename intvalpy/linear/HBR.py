@@ -5,27 +5,26 @@ from ..kernel.utils import diag, compmat
 
 
 def HBR(A, b):
-    """
-    Procedure Hansen-Bliek-Rohn.
+    """Compute a Hansen-Bliek-Rohn enclosure for a square interval system.
 
-    Parameters:
+    Parameters
+    ----------
+    A : Interval
+        Square interval coefficient matrix.
+    b : Interval
+        The interval vector of the right part of the ISLAE.
 
-        A: Interval
-            The input interval matrix of ISLAE, which can be either only square.
-
-        b: Interval
-            The interval vector of the right part of the ISLAE.
-
-    Returns:
-
-        out: Interval
-            Returns an interval vector, which means an external estimate of the united solution set.
+    Returns
+    -------
+    out : Interval
+        Returns an interval vector, which means an external estimate of the united solution set.
 
     """
-
     n, m = A.shape
-    assert n == m, 'Matrix is not square'
-    assert n == len(b), 'Inconsistent dimensions of matrix and right-hand side vector'
+    if n != m:
+        raise ValueError('Matrix is not square')
+    if n != len(b):
+        raise ValueError('Inconsistent dimensions of matrix and right-hand side vector')
 
     # создадим глубокие копии и сделаем предобуславливание
     A, b = A.copy(), b.copy()
@@ -39,7 +38,8 @@ def HBR(A, b):
     B = np.linalg.inv(np.array(A, dtype=np.float64))
     v = abs(B @ np.ones(n))
     u = A @ v
-    assert (u > 0).any(), 'Matrix of the system not an H-matrix'
+    if not (u > 0).any():
+        raise ValueError('Matrix of the system not an H-matrix')
 
     # проводим процедуру Хансена-Блика-Рона
     dAc = np.diag(A)

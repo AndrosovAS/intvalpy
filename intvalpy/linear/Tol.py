@@ -4,10 +4,7 @@ from ..kernel.abstract import BaseRecFun
 
 
 class Tol(BaseRecFun):
-    """
-    To check the interval system of linear equations for its strong compatibility,
-    the recognizing functional Tol should be used.
-    """
+    """Evaluate the Tol functional for strong compatibility."""
 
     @staticmethod
     def _constituent(A, b, x, weight=None):

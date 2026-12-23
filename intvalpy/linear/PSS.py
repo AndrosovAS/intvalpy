@@ -14,46 +14,33 @@ from .Gauss import Gauss
 
 
 def PSS(A, b, x0=None, tol=1e-12, maxiter=2000, nu=None):
+    """Estimate the united solution set by splitting the search box.
+
+    The method splits the initial box and refines the outer bounds for A x = b.
+    The iteration limit permits early termination.
+
+    Parameters
+    ----------
+    A : Interval
+        The input interval matrix of ISLAE, which can be either square or rectangular.
+    b : Interval
+        The interval vector of the right part of the ISLAE.
+    x0 : Interval, optional
+        An initial guess within which to search for external evaluation is suggested.
+        By default, x0 = None.
+    tol : float, optional
+        Stop when the widest remaining box dimension falls below this tolerance.
+    maxiter : int, optional
+        The maximum number of iterations.
+    nu : int, optional
+        Choosing the number of the component along which the set of solutions is evaluated.
+
+    Returns
+    -------
+    out : Interval
+        Returns an optimal interval vector, which means an external estimate of the united solution set.
+
     """
-    A hybrid method of crushing PSS solutions designed to find an external optimal estimate
-    of the united set of solutions of interval systems of linear algebraic equations (ISLAE) A x = b.
-    Since the task is NP-hard, the process can be stopped by the number of iterations completed.
-    PSS methods are consistently guaranteeing, i.e. when the process is interrupted at any number of iterations,
-    an approximate estimate of the solution satisfies the required estimation method.
-
-    Returns the formal solution of the interval system of linear equations.
-    If it is not necessary to evaluate all the components, then any nu component can be evaluated.
-
-
-    Parameters:
-
-        A: Interval
-            The input interval matrix of ISLAE, which can be either square or rectangular.
-
-        b: Interval
-            The interval vector of the right part of the ISLAE.
-
-        x0: Interval, optional
-            An initial guess within which to search for external evaluation is suggested.
-            By default, x0 = None.
-
-        tol: float, optional
-            The error that determines when further crushing of the bars is unnecessary,
-            i.e. their width is "close enough" to zero, which can be considered exactly zero.
-
-        maxiter: int, optional
-            The maximum number of iterations.
-
-        nu: int, optional
-            Choosing the number of the component along which the set of solutions is evaluated.
-
-    Returns:
-
-        out: Interval
-            Returns an optimal interval vector, which means an external estimate of the united solution set.
-    """
-
-
     class KeyWrapper:
         def __init__(self, iterable, key):
             self.it = iterable
@@ -67,9 +54,7 @@ def PSS(A, b, x0=None, tol=1e-12, maxiter=2000, nu=None):
 
 
     def kdiv(a, b, num_func):
-        """
-        Деление в арифметике Кахана.
-        """
+        """Деление в арифметике Кахана."""
         func0 = lambda a, b: Interval(-infinity, a.b/b.b, sortQ=False)
         func1 = lambda a, b: Interval(a.b/b.a, infinity, sortQ=False)
         func2 = lambda a, b: Interval([-infinity, a.b/b.a],
@@ -93,20 +78,20 @@ def PSS(A, b, x0=None, tol=1e-12, maxiter=2000, nu=None):
 
 
     def Omega(bAr, _nu, Anu, index_classic_div, index_kahan_div, num_func):
-        try:
+        if len(index_classic_div):
             div = bAr[index_classic_div]/Anu[index_classic_div]
-        except:
+        else:
             div = []
         pdiv = []
 
         for k in index_kahan_div:
             pdiv.append(kdiv(bAr[k], Anu[k], num_func[k]))
 
-        try:
+        if len(div):
             result = intersection(div[0], V[_nu])
             for el in div[1:]:
                 result = intersection(result, el)
-        except:
+        else:
             result = intersection(pdiv[0], V[_nu])
 
         for el in pdiv:
@@ -137,12 +122,12 @@ def PSS(A, b, x0=None, tol=1e-12, maxiter=2000, nu=None):
         if n > m:
             try:
                 V = Rohn(A, b)
-            except:
+            except (ValueError, ArithmeticError, np.linalg.LinAlgError):
                 V = Interval([-10**14]*m, [10**14]*m, sortQ=False)
         else:
             try:
                 V = Gauss(A, b)
-            except:
+            except (ValueError, ArithmeticError, np.linalg.LinAlgError):
                 V = Interval([-10**14]*m, [10**14]*m, sortQ=False)
 
         return V
@@ -159,7 +144,7 @@ def PSS(A, b, x0=None, tol=1e-12, maxiter=2000, nu=None):
 
         result = cvxopt.solvers.lp(*args, solver='glpk')
         if 'optimal' not in result['status']:
-            raise Exception("LP optimum not found: %s" % result['status'])
+            raise RuntimeError("LP optimum not found: %s" % result['status'])
         return np.array(result['x']).reshape(c.shape[0])
 
     def ExactOmega(midA, radA, b, Q):
@@ -184,10 +169,9 @@ def PSS(A, b, x0=None, tol=1e-12, maxiter=2000, nu=None):
         try:
             result = solve_lp(c, A_ub, b_ub)
             return result @ c
-        except Exception:
-            pass
-
-        S[_nu, _nu] = np.sign(V[_nu].b)
+        except (RuntimeError, ValueError, ArithmeticError):
+            # Retry the LP with the sign of the opposite endpoint.
+            S[_nu, _nu] = np.sign(V[_nu].b)
         midAS = midA @ S
 
         c[_nu] = S[_nu, _nu]
@@ -199,7 +183,7 @@ def PSS(A, b, x0=None, tol=1e-12, maxiter=2000, nu=None):
         try:
             result = solve_lp(c, A_ub, b_ub)
             return result @ c
-        except Exception:
+        except (RuntimeError, ValueError, ArithmeticError):
             return 10**15
 
     def algo(_nu):
@@ -224,7 +208,6 @@ def PSS(A, b, x0=None, tol=1e-12, maxiter=2000, nu=None):
                  num_func[index] = 2
 
         L = [(Q, q)]
-        Ar = WorkListA @ Q
 
         item = 0
         nit = 0
@@ -299,11 +282,12 @@ def PSS(A, b, x0=None, tol=1e-12, maxiter=2000, nu=None):
             item = 0
             while True:
                 try:
-                    Q, q, Ar = L[item]
+                    Q, q, _ = L[item]
                     break
                 except IndexError:
                     return L[0][1]
-                except:
+                except ValueError:
+                    # A two-entry item already has an exact bound.
                     item += 1
 
             nit += 1

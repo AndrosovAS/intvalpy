@@ -1,7 +1,6 @@
 import numpy as np
 
-from intvalpy.RealInterval import Interval
-from intvalpy.ralgb5 import ralgb5
+from ..kernel.ralgb5 import ralgb5
 
 
 class BaseRecFun(object):
@@ -32,9 +31,9 @@ class BaseRecFun(object):
     def optimize(model, grad, a, b, recfunc, x0, weight=None, linear_constraint=None, **kwargs):
 
         n, = a.shape
-        assert n == len(b), 'Inconsistent dimensions of matrix and right-hand side vector'
+        if n != len(b):
+            raise ValueError('Inconsistent dimensions of matrix and right-hand side vector')
 
-        am, ar = a.mid, a.rad
         bm, br = b.mid, b.rad
 
         if weight is None:
@@ -54,102 +53,102 @@ class BaseRecFun(object):
 
     @classmethod
     def constituent(cls, model, a, b, x, weight=None):
-        """
-        The function computes all the formings of the recognizing functional and returns them.
+        """Compute the individual terms of the recognizing functional.
 
-        Parameters:
+        Parameters
+        ----------
+        model : callable
+            Evaluate the interval model at the inputs a and parameters x.
+        a : Interval
+            Input intervals.
+        b : Interval
+            Target intervals.
+        x : np.array
+            The point at which the recognizing functional is calculated.
+        weight : float, np.array, optional
+            The vector of weight coefficients for each forming of the recognizing functional.
+            By default, it is a vector consisting of ones.
 
-            ...
+        Returns
+        -------
+        out : np.ndarray
+            The values of each forming of the recognizing functional at the point x are returned.
 
-            x: np.array, optional
-                The point at which the recognizing functional is calculated.
-
-            weight: float, np.array, optional
-                The vector of weight coefficients for each forming of the recognizing functional.
-                By default, it is a vector consisting of ones.
-
-
-        Returns:
-
-            out: float
-                The values of each forming of the recognizing functional at the point x are returned.
         """
         return cls._constituent(model, a, b, x, weight=weight)
 
 
     @classmethod
     def value(cls, model, a, b, x, weight=None):
-        """
-        The function computes the value of the recognizing functional at the point x.
+        """Evaluate the recognizing functional at x.
 
-        Parameters:
+        Parameters
+        ----------
+        model : callable
+            Evaluate the interval model at the inputs a and parameters x.
+        a : Interval
+            Input intervals.
+        b : Interval
+            Target intervals.
+        x : np.array
+            The point at which the recognizing functional is calculated.
+        weight : float, np.array, optional
+            The vector of weight coefficients for each forming of the recognizing functional.
+            By default, it is a vector consisting of ones.
 
-            ...
+        Returns
+        -------
+        out : float
+            The value of the recognizing functional at the point x.
 
-            x: np.array, optional
-                The point at which the recognizing functional is calculated.
-
-            weight: float, np.array, optional
-                The vector of weight coefficients for each forming of the recognizing functional.
-                By default, it is a vector consisting of ones.
-
-
-        Returns:
-
-            out: float
-                The value of the recognizing functional at the point x.
         """
         return cls._value(model, a, b, x, weight=weight)
 
 
     @classmethod
     def maximize(cls, model, grad, a, b, x0, weight=None, linear_constraint=None, **kwargs):
-        """
-        The function is intended for finding the global maximum of the recognizing functional.
-        The ralgb5 subgradient method is used for optimization.
+        """Maximize the recognizing functional using the ralgb5 subgradient method.
 
-        Parameters:
+        Parameters
+        ----------
+        model : callable
+            Evaluate the interval model at the inputs a and parameters x.
+        grad : sequence of callables
+            Partial derivatives of the model with respect to its parameters.
+        a : Interval
+            Input intervals.
+        b : Interval
+            Target intervals.
+        x0 : array_like
+            Initial parameter vector.
+        weight : float, np.array, optional
+            The vector of weight coefficients for each forming of the recognizing functional.
+            By default, it is a vector consisting of ones.
+        linear_constraint : LinearConstraint, optional
+            System (lb <= C @ x <= ub) describing linear dependence between parameters.
+            By default, the problem of unconditional maximization is being solved.
+        **kwargs : dict
+            The ralgb5 function uses additional parameters to adjust its performance.
+            These parameters include the step size, the stopping criteria, the maximum number
+            of iterations and others. Specified in the function description ralgb5.
 
-            ...
+        Returns
+        -------
+        out : tuple
+            The function returns the following values in the specified order:
+            1. the vector solution at which the recognition functional reaches its maximum,
+            2. the value of the recognition functional,
+            3. the number of iterations taken by the algorithm,
+            4. the number of calls to the calcfg function,
+            5. the exit code of the algorithm (1 = tolf, 2 = tolg, 3 = tolx, 4 = maxiter, 5 = error).
 
-            x0: np.array, optional
-                The initial assumption is at what point the maximum is reached. By default, x0
-                is equal to the vector which is the solution (pseudo-solution) of the system
-                mid(A) x = mid(b).
-
-            weight: float, np.array, optional
-                The vector of weight coefficients for each forming of the recognizing functional.
-                By default, it is a vector consisting of ones.
-
-            linear_constraint: LinearConstraint, optional
-                System (lb <= C <= ub) describing linear dependence between parameters.
-                By default, the problem of unconditional maximization is being solved.
-
-            kwargs: optional params
-                The ralgb5 function uses additional parameters to adjust its performance.
-                These parameters include the step size, the stopping criteria, the maximum number
-                of iterations and others. Specified in the function description ralgb5.
-
-
-        Returns:
-
-            out: tuple
-                The function returns the following values in the specified order:
-                1. the vector solution at which the recognition functional reaches its maximum,
-                2. the value of the recognition functional,
-                3. the number of iterations taken by the algorithm,
-                4. the number of calls to the calcfg function,
-                5. the exit code of the algorithm (1 = tolf, 2 = tolg, 3 = tolx, 4 = maxiter, 5 = error).
         """
         return cls._maximize(model, grad, a, b, x0, weight=weight, linear_constraint=linear_constraint, **kwargs)
 
 
 
 class Tol(BaseRecFun):
-    """
-    To check the interval system of linear equations for its strong compatibility,
-    the recognizing functional Tol should be used.
-    """
+    """Evaluate the Tol functional for strong compatibility."""
 
     @staticmethod
     def _constituent(model, a, b, x, weight=None):
@@ -199,10 +198,7 @@ class Tol(BaseRecFun):
 
 
 class Uni(BaseRecFun):
-    """
-    To check the interval system of linear equations for its weak compatibility,
-    the recognizing functional Uni should be used.
-    """
+    """Evaluate the Uni functional for weak compatibility."""
 
     @staticmethod
     def _constituent(model, a, b, x, weight=None):

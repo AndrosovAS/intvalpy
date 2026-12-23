@@ -2,7 +2,7 @@ import numpy as np
 from bisect import bisect_left
 
 from ..kernel.real_intervals import Interval
-from ..kernel.new_objects import zeros, eye
+from ..kernel.new_objects import zeros
 from ..kernel.preprocessing import asinterval
 from .HBR import HBR
 from .Gauss import Gauss
@@ -10,59 +10,30 @@ from .Gauss import Gauss
 
 
 def PPS(A, b, tol=1e-12, maxiter=2000, nu=None):
+    """Estimate componentwise bounds of the united solution set with PPS.
+
+    The method estimates both endpoints of each requested component of the
+    solution of A x = b. Set nu to compute a single component.
+
+    Parameters
+    ----------
+    A : Interval
+        Square interval coefficient matrix.
+    b : Interval
+        The interval vector of the right part of the ISLAE.
+    tol : float, optional
+        Stop when the gap between the component bounds reaches this tolerance.
+    maxiter : int, optional
+        The maximum number of iterations.
+    nu : int, optional
+        Choosing the number of the component along which the set of solutions is evaluated.
+
+    Returns
+    -------
+    out : Interval
+        Returns an optimal interval vector, which means an external estimate of the united solution set.
+
     """
-    PPS - optimal (exact) componentwise estimation of the united solution
-    set to interval linear system of equations.
-
-    x = PPS(A, b) computes optimal componentwise lower and upper estimates
-    of the solution set to interval linear system of equations Ax = b,
-    where A - square interval matrix, b - interval right-hand side vector.
-
-
-    x = PPS(A, b, tol, maxiter, nu) computes vector x of
-    optimal componentwise estimates of the solution set to interval linear
-    system Ax = b with accuracy no more than epsilon and after the number of
-    iterations no more than numit. Optional input argument ncomp indicates
-    a component's number of interval solution in case of computing the estimates
-    for this component only. If this argument is omitted, all componentwise
-    estimates is computed.
-
-
-    Parameters:
-
-        A: Interval
-            The input interval matrix of ISLAE, which can be either square or rectangular.
-
-        b: Interval
-            The interval vector of the right part of the ISLAE.
-
-        tol: float, optional
-            The error that determines when further crushing of the bars is unnecessary,
-            i.e. their width is "close enough" to zero, which can be considered exactly zero.
-
-        maxiter: int, optional
-            The maximum number of iterations.
-
-        nu: int, optional
-            Choosing the number of the component along which the set of solutions is evaluated.
-
-    Returns:
-
-        out: Interval
-            Returns an optimal interval vector, which means an external estimate of the united solution set.
-    """
-
-    class KeyWrapper:
-        def __init__(self, iterable, key):
-            self.it = iterable
-            self.key = key
-
-        def __getitem__(self, i):
-            return self.key(self.it[i])
-
-        def __len__(self):
-            return len(self.it)
-
     class PPSLstEl:
         def __init__(self, gamma=None, Q=None, r=None, Y=None, x=None, W=None, s=None, t=None):
             self.gamma = gamma       #lower endpoint of nu-th component of interval estimate
@@ -161,7 +132,6 @@ def PPS(A, b, tol=1e-12, maxiter=2000, nu=None):
 
             if gamma < omega:
                 newcol = PPSLstEl(Q=Q.copy(), r=r.copy(), gamma=gamma, x=vx, W=W, s=s, t=t)
-                # newcol.Y = HBR(Q, I) if fl else invQ.copy()
                 if fl:
                     invQ_fl = zeros(Q.shape)
                     for k in range(m):
@@ -172,12 +142,9 @@ def PPS(A, b, tol=1e-12, maxiter=2000, nu=None):
                 else:
                     newcol.Y = invQ.copy()
 
-                if gamma < cstL:
-                    bslindex = bisect_left(np.array([l.gamma for l in L]), gamma)
-                    bslindex = bslindex if bslindex > 0 else 1
-                    L.insert(bslindex, newcol)
-                else:
-                    Lk.append(newcol)
+                # Keep the parent at index zero until both children are evaluated.
+                bslindex = bisect_left(np.array([l.gamma for l in L]), gamma)
+                L.insert(max(1, bslindex), newcol)
 
             return Mn
 
@@ -189,8 +156,7 @@ def PPS(A, b, tol=1e-12, maxiter=2000, nu=None):
         L.append(PPSLstEl(vx[nu].a, A.copy(), b.copy(), invA.copy(), vx.copy(),
                           np.zeros((n, n), dtype=int), np.zeros(n, dtype=int), np.zeros(n)))
 
-        Lk = []
-        cstL = float('inf')
+        ocenka = L[0].gamma
         nit = 0
         exactQ = True if (L[0].Q.rad == 0).all() else False
         while (not exactQ) and abs(omega - L[0].gamma) > tol and nit <= maxiter:
@@ -319,31 +285,8 @@ def PPS(A, b, tol=1e-12, maxiter=2000, nu=None):
             if omega > mu:
                 omega = mu
 
-            tL = len(L)
-            tLk = len(Lk)
-            if not L and Lk:
-                Lk = [lk for lk in Lk if lk.gamma <= omega]
-                tLk = len(Lk)
-
-                if Lk:
-                    _gamma = [lk.gamma for lk in Lk]
-                    index_sort = np.argsort(_gamma)
-                    H = _gamma[index_sort]
-                    # TODO, что такое rt? 
-                    cstL = (rt*omega + Lk[index_sort[0]].gamma) / (1 + rt)
-                    T = 0
-                    while H[T] < cstL:
-                        L.append(Lk[index_sort[T]])
-                        T += 1
-                        if T >= tLk: break
-                    Lk = [Lk[k] for k in range(len(Lk)) if not k in index_sort[:T]]
-
-
-            tL = len(L)
-            if L and not Lk:
-                L = [l for l in L if l.gamma <= omega]
-
-            if not L and not Lk:
+            L = [l for l in L if l.gamma <= omega]
+            if not L:
                 ocenka = omega
                 break
             ocenka = L[0].gamma
@@ -355,17 +298,17 @@ def PPS(A, b, tol=1e-12, maxiter=2000, nu=None):
 
     n, m = A.shape
 
-    assert n == m, 'Matrix is not square'
-    assert n == len(b), 'Inconsistent dimensions of matrix and right-hand side vector'
+    if n != m:
+        raise ValueError('Matrix is not square')
+    if n != len(b):
+        raise ValueError('Inconsistent dimensions of matrix and right-hand side vector')
 
-    assert np.linalg.det(A.mid) != 0, 'Matrix is singular'
-    # assert max(abs(np.linalg.svd(abs(np.linalg.inv(A.mid)) @ A.rad, compute_uv=False))) < 1, 'Matrix is singular'
+    if np.linalg.det(A.mid) == 0:
+        raise ValueError('Matrix is singular')
 
     A, b = A.copy(), b.copy()
     A = asinterval(np.vectorize(lambda el: Interval(float(el.a), float(el.b), sortQ=False))(A._data))
     b = asinterval(np.vectorize(lambda el: Interval(float(el.a), float(el.b), sortQ=False))(b._data))
-    I = eye(n)
-    # invA = HBR(A, I)
     invA = zeros(A.shape)
     for k in range(m):
         e = zeros(n)

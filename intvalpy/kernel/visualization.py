@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 class IPlot:
 
     def __init__(self, figsize=(8, 8)):
+        """Store the default figure size in inches."""
         self.figsize = figsize
 
 
@@ -61,9 +62,3 @@ class IPlot:
         for v in vertices:
             if len(v)>0:
                 self.lineqs(v, color=color, alpha=alpha, s=s, axindex=axindex)
-
-
-
-
-
-
