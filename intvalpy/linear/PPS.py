@@ -10,48 +10,38 @@ from .Gauss import Gauss
 
 
 def PPS(A, b, tol=1e-12, maxiter=2000, nu=None):
+    """Estimate componentwise bounds of the united solution set with PPS.
+
+    For the square interval system A x = b, PPS estimates the lower and
+    upper endpoints of each requested solution component. With no index
+    specified, the routine processes all components.
+
+    Parameters
+    ----------
+    A : Interval
+        Square interval coefficient matrix.
+    b : Interval
+        Interval right-hand side with one entry per equation.
+    tol : float, optional
+        Tolerance for the gap between the current estimates of an endpoint.
+    maxiter : int, optional
+        Iteration limit for the endpoint search.
+    nu : int, optional
+        Zero-based index of the solution component to estimate.
+
+    Returns
+    -------
+    ArrayInterval
+        Outer bounds for the requested components, in component order.
+        Specifying nu returns a one-element interval vector.
+
+    Raises
+    ------
+    ValueError
+        If A is not square, its row count differs from the length of b,
+        or its midpoint matrix has zero determinant.
+
     """
-    PPS - optimal (exact) componentwise estimation of the united solution
-    set to interval linear system of equations.
-
-    x = PPS(A, b) computes optimal componentwise lower and upper estimates
-    of the solution set to interval linear system of equations Ax = b,
-    where A - square interval matrix, b - interval right-hand side vector.
-
-
-    x = PPS(A, b, tol, maxiter, nu) computes vector x of
-    optimal componentwise estimates of the solution set to interval linear
-    system Ax = b with accuracy no more than epsilon and after the number of
-    iterations no more than numit. Optional input argument ncomp indicates
-    a component's number of interval solution in case of computing the estimates
-    for this component only. If this argument is omitted, all componentwise
-    estimates is computed.
-
-
-    Parameters:
-
-        A: Interval
-            The input interval matrix of ISLAE, which can be either square or rectangular.
-
-        b: Interval
-            The interval vector of the right part of the ISLAE.
-
-        tol: float, optional
-            The error that determines when further crushing of the bars is unnecessary,
-            i.e. their width is "close enough" to zero, which can be considered exactly zero.
-
-        maxiter: int, optional
-            The maximum number of iterations.
-
-        nu: int, optional
-            Choosing the number of the component along which the set of solutions is evaluated.
-
-    Returns:
-
-        out: Interval
-            Returns an optimal interval vector, which means an external estimate of the united solution set.
-    """
-
     class KeyWrapper:
         def __init__(self, iterable, key):
             self.it = iterable
@@ -355,10 +345,13 @@ def PPS(A, b, tol=1e-12, maxiter=2000, nu=None):
 
     n, m = A.shape
 
-    assert n == m, 'Matrix is not square'
-    assert n == len(b), 'Inconsistent dimensions of matrix and right-hand side vector'
+    if not (n == m):
+        raise ValueError('Matrix is not square')
+    if not (n == len(b)):
+        raise ValueError('Inconsistent dimensions of matrix and right-hand side vector')
 
-    assert np.linalg.det(A.mid) != 0, 'Matrix is singular'
+    if not (np.linalg.det(A.mid) != 0):
+        raise ValueError('Matrix is singular')
     # assert max(abs(np.linalg.svd(abs(np.linalg.inv(A.mid)) @ A.rad, compute_uv=False))) < 1, 'Matrix is singular'
 
     A, b = A.copy(), b.copy()

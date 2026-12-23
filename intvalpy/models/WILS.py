@@ -7,10 +7,7 @@ from ..kernel.ralgb5 import ralgb5
 class WILS(object):
     
     def __init__(self, alpha=0, beta=1):
-        """
-        Weighted Interval Linear System of several variables.
-        
-        """
+        """Initialize a weighted interval linear model."""
         self.alpha = alpha
         self.beta = beta
 
@@ -90,7 +87,8 @@ class WILS(object):
         ym, yr = mid(y_train), rad(y_train)
         
         n, m = infX.shape
-        assert n == len(ym), 'Inconsistent dimensions of matrix and right-hand side vector'
+        if not (n == len(ym)):
+            raise ValueError('Inconsistent dimensions of matrix and right-hand side vector')
 
         if x0 is None:
             Xm = np.array(Xm, dtype=np.float64)

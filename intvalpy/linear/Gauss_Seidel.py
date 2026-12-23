@@ -6,41 +6,40 @@ from ..kernel.preprocessing import intersection
 
 
 def Gauss_Seidel(A, b, x0=None, C=None, tol=1e-12, maxiter=2000):
+    """Enclose the united solution set by interval Gauss-Seidel iteration.
+
+    Parameters
+    ----------
+    A : Interval
+        Square interval coefficient matrix.
+    b : Interval
+        Interval right-hand side with one entry per equation.
+    x0 : Interval, optional
+        An initial guess within which to search for external evaluation is suggested.
+        By default, x0 is an interval vector consisting of the elements [-1000, 1000].
+    C : np.array, Interval
+        A matrix for preconditioning the system. By default, C = inv(mid(A)).
+    tol : float, optional
+        Stop when successive interval vectors are closer than this tolerance.
+    maxiter : int, optional
+        The maximum number of iterations.
+
+    Returns
+    -------
+    out : Interval
+        An outer enclosure of the united solution set.
+
+    Raises
+    ------
+    ValueError
+        If the system dimensions are inconsistent or the H-matrix check fails.
+
     """
-    The iterative Gauss-Seidel method for obtaining external evaluations of the united solution set
-    for an interval system of linear algebraic equations (ISLAE).
-
-    Parameters:
-
-        A: Interval
-            The input interval matrix of ISLAE, which can be either only square.
-
-        b: Interval
-            The interval vector of the right part of the ISLAE.
-
-        X: Interval, optional
-            An initial guess within which to search for external evaluation is suggested.
-            By default, X is an interval vector consisting of the elements [-1000, 1000].
-
-        C: np.array, Interval
-            A matrix for preconditioning the system. By default, C = inv(mid(A)).
-
-        tol: float, optional
-            The error that determines when further crushing of the bars is unnecessary,
-            i.e. their width is "close enough" to zero, which can be considered exactly zero.
-
-        maxiter: int, optional
-            The maximum number of iterations.
-
-    Returns:
-
-        out: Interval
-            Returns an interval vector, which means an external estimate of the united solution set.
-    """
-
     n, m = A.shape
-    assert n == m, 'Matrix is not square'
-    assert n == len(b), 'Inconsistent dimensions of matrix and right-hand side vector'
+    if not (n == m):
+        raise ValueError('Matrix is not square')
+    if not (n == len(b)):
+        raise ValueError('Inconsistent dimensions of matrix and right-hand side vector')
 
     A, b = A.copy(), b.copy()
     C = np.linalg.inv(A.mid) if C is None else C
@@ -51,7 +50,8 @@ def Gauss_Seidel(A, b, x0=None, C=None, tol=1e-12, maxiter=2000):
     B = np.linalg.inv(np.array(compmat(A), dtype=np.float64))
     v = abs(B @ np.ones(n))
     u = A @ v
-    assert (u > 0).any(), 'Matrix of the system not an H-matrix'
+    if not ((u > 0).any()):
+        raise ValueError('Matrix of the system not an H-matrix')
 
 
     distance = np.inf

@@ -8,9 +8,8 @@ from ..kernel.abstract import BaseRecFun
 
 
 class ChebNorm:
-    """
-    To calculate the Chebyshev norm of linear equation system residual.
-    """
+    """Compute the Chebyshev norm of the residual of a linear system."""
+
     @staticmethod
     def constituent(A, b, x, weight=None):
         if weight is None:

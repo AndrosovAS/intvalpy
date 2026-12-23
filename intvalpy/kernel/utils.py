@@ -13,23 +13,23 @@ nan = np.nan
 
 
 def dist(x, y, order=infinity):
+    """Метрика в интервальных пространствах.
+
+    Parameters
+    ----------
+    x, y : Interval
+        Интервалы, между которыми необходимо рассчитать dist.
+        В случае многомерности операндов вычисляется мультиметрика.
+    order : int
+        Задаются различные метрики. По умолчанию используется
+        Чебышёвское расстояние.
+
+    Returns
+    -------
+    out : float
+        Возвращается расстояние между входными операндами.
+
     """
-    Метрика в интервальных пространствах.
-
-    Parameters:
-                a, b: Interval
-                    Интервалы между которыми необходимо рассчитать dist.
-                    В случае многомерности операндов вычисляется мультиметрика.
-
-                order: int
-                    Задаются различные метрики. По умолчанию используется
-                    Чебышёвское расстояние.
-
-    Returns:
-                out: float
-                    Возвращается расстояние между входными операндами.
-    """
-
     def cheb(x, y):
         return np.maximum(abs(x.a - y.a), abs(x.b - y.b))
 
@@ -42,32 +42,28 @@ def dist(x, y, order=infinity):
 
 
 def diag(v, k=0):
+    """Extract a diagonal or construct a diagonal interval array.
+
+    Parameters
+    ----------
+    v : Interval
+        If v is a 2-D interval array, return a copy of its k-th diagonal.
+        If v is a 1-D interval array, return a 2-D interval array with v on the k-th diagonal.
+    k : int, optional
+        Diagonal in question. Use k>0 for diagonals above the main diagonal, and k<0 for diagonals
+        below the main diagonal. By default, k=0.
+
+    Returns
+    -------
+    out : Interval
+        The extracted diagonal or constructed diagonal interval array.
+
     """
-    Extract a diagonal or construct a diagonal interval array.
-
-    Parameters:
-
-        v: Interval
-            If v is a 2-D interval array, return a copy of its k-th diagonal.
-            If v is a 1-D interval array, return a 2-D interval array with v on the k-th diagonal.
-
-        k: int, optional
-            Diagonal in question. Use k>0 for diagonals above the main diagonal, and k<0 for diagonals
-            below the main diagonal. By default, k=0.
-
-    Returns:
-
-        out: Interval
-            The extracted diagonal or constructed diagonal interval array.
-    """
-
     return asinterval(np.diag(v.data, k=k))
 
 
 def compmat(A):
-    """
-    Компарант интервальной матрицы
-    """
+    """Вычисляет компарант интервальной матрицы."""
     Amag = A.mag
     Amig = A.mig
     return np.array([

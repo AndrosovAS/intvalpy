@@ -69,7 +69,8 @@ def _Rohn_Uni(A, b, tol=1e-12, maxiter=2000):
     b = Ac_plus @ b.copy()
 
     n, m = A.shape
-    assert m <= n, 'Количество строк должно быть не меньше, чем количество столбцов!'
+    if not (m <= n):
+        raise ValueError('Количество строк должно быть не меньше, чем количество столбцов!')
 
     Amid = np.array(A.mid, dtype=np.float64)
     R = np.linalg.inv(Amid.T @ Amid) @ Amid.T
@@ -90,30 +91,27 @@ def _Rohn_Uni(A, b, tol=1e-12, maxiter=2000):
 
 
 def Rohn(A, b, tol=1e-12, maxiter=2000, consistency='uni'):
-    """
-    Метод Дж. Рона для переопределённых ИСЛАУ.
+    """Метод Дж. Рона для переопределённых ИСЛАУ.
 
-    Parameters:
-                A: Interval
-                    Матрица ИСЛАУ.
+    Parameters
+    ----------
+    A : Interval
+        Матрица ИСЛАУ.
+    b : Interval
+        Вектор правой части ИСЛАУ.
+    tol : float
+        Погрешность для остановки итерационного процесса.
+    maxiter : int
+        Максимальное количество итераций.
+    consistency : str
+        Параметр указывает какое множество решений (объединённое или
+        допусковое) будет выведено в ответе.
 
-                b: Interval
-                    Вектор правой части ИСЛАУ.
+    Returns
+    -------
+    out : Interval
+        Возвращается интервальный вектор решений.
 
-    Optional Parameters:
-                tol: float
-                    Погрешность для остановки итерационного процесса.
-
-                maxiter: int
-                    Максимальное количество итераций.
-
-                consistency: str
-                    Параметр указывает какое множество решений (объединённое или
-                    допусковое) будет выведено в ответе.
-
-    Returns:
-                out: Interval
-                    Возвращается интервальный вектор решений.
     """
     if consistency == 'uni':
         return _Rohn_Uni(A, b, tol=tol, maxiter=maxiter)

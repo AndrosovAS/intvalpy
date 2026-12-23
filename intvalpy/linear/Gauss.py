@@ -4,24 +4,26 @@ from ..kernel.new_objects import zeros
 
 
 def Gauss(A, b):
+    """Enclose the solution of a square system by interval Gaussian elimination.
+
+    Parameters
+    ----------
+    A : Interval
+        Square interval coefficient matrix.
+    b : Interval
+        Interval right-hand side with one entry per equation.
+
+    Returns
+    -------
+    out : Interval
+        An outer enclosure of the united solution set.
+
+    Raises
+    ------
+    ValueError
+        If all available pivots in a forward elimination step contain zero.
+
     """
-    Procedure Gauss.
-
-    Parameters:
-
-        A: Interval
-            The input interval matrix of ISLAE, which can be either only square.
-
-        b: Interval
-            The interval vector of the right part of the ISLAE.
-
-    Returns:
-
-        out: Interval
-            Returns an interval vector, which means an external estimate of the united solution set.
-
-    """
-
     A, b = A.copy(), b.copy()
     n, _ = A.shape
 
@@ -33,7 +35,8 @@ def Gauss(A, b):
         argmax = np.argmax(mig)
         max_mig = mig[argmax]
 
-        assert max_mig > 0, 'All subdiagonal elements of the column contain zeros.'
+        if not (max_mig > 0):
+            raise ValueError('All subdiagonal elements of the column contain zeros.')
 
         k = argmax + j
         # swap rows, if necessary

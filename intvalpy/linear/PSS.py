@@ -14,46 +14,34 @@ from .Gauss import Gauss
 
 
 def PSS(A, b, x0=None, tol=1e-12, maxiter=2000, nu=None):
+    """Estimate the united solution set by splitting the search box.
+
+    The method splits the initial box and refines the outer bounds for
+    A x = b. The iteration limit permits an early stop for this NP-hard
+    problem. Set nu to estimate only one component.
+
+    Parameters
+    ----------
+    A : Interval
+        Square or rectangular interval coefficient matrix.
+    b : Interval
+        Interval right-hand side with one entry per equation.
+    x0 : Interval, optional
+        An initial guess within which to search for external evaluation is suggested.
+        By default, x0 = None.
+    tol : float, optional
+        Stop when the largest remaining width is below this tolerance.
+    maxiter : int, optional
+        The maximum number of iterations.
+    nu : int, optional
+        Zero-based component index. The default selects all components.
+
+    Returns
+    -------
+    out : Interval
+        An outer enclosure of the united solution set.
+
     """
-    A hybrid method of crushing PSS solutions designed to find an external optimal estimate
-    of the united set of solutions of interval systems of linear algebraic equations (ISLAE) A x = b.
-    Since the task is NP-hard, the process can be stopped by the number of iterations completed.
-    PSS methods are consistently guaranteeing, i.e. when the process is interrupted at any number of iterations,
-    an approximate estimate of the solution satisfies the required estimation method.
-
-    Returns the formal solution of the interval system of linear equations.
-    If it is not necessary to evaluate all the components, then any nu component can be evaluated.
-
-
-    Parameters:
-
-        A: Interval
-            The input interval matrix of ISLAE, which can be either square or rectangular.
-
-        b: Interval
-            The interval vector of the right part of the ISLAE.
-
-        x0: Interval, optional
-            An initial guess within which to search for external evaluation is suggested.
-            By default, x0 = None.
-
-        tol: float, optional
-            The error that determines when further crushing of the bars is unnecessary,
-            i.e. their width is "close enough" to zero, which can be considered exactly zero.
-
-        maxiter: int, optional
-            The maximum number of iterations.
-
-        nu: int, optional
-            Choosing the number of the component along which the set of solutions is evaluated.
-
-    Returns:
-
-        out: Interval
-            Returns an optimal interval vector, which means an external estimate of the united solution set.
-    """
-
-
     class KeyWrapper:
         def __init__(self, iterable, key):
             self.it = iterable
@@ -67,9 +55,7 @@ def PSS(A, b, x0=None, tol=1e-12, maxiter=2000, nu=None):
 
 
     def kdiv(a, b, num_func):
-        """
-        Деление в арифметике Кахана.
-        """
+        """Деление в арифметике Кахана."""
         func0 = lambda a, b: Interval(-infinity, a.b/b.b, sortQ=False)
         func1 = lambda a, b: Interval(a.b/b.a, infinity, sortQ=False)
         func2 = lambda a, b: Interval([-infinity, a.b/b.a],

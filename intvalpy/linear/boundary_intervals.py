@@ -121,56 +121,44 @@ def lineqs(
         size=(15, 15), 
         save=False
     ):
-    """
-    The function visualizes the set of solutions of a system of linear algebraic
-    inequalities A x >= b with two variables by the method of boundary intervals, and
-    also outputs the vertices of the set of solutions.
+    """Compute and optionally plot the vertices of A x >= b in two dimensions.
 
     If the set of solutions is unlimited, then the algorithm independently
     selects the rendering boundaries.
 
-    Parameters:
+    Parameters
+    ----------
+    A : float, array_like
+        Matrix of a system of linear algebraic inequalities.
+    b : float, array_like
+        The vector of the right part of the system of linear algebraic inequalities.
+    show : bool, optional
+        This parameter is responsible for whether a set of solutions will be shown.
+        By default, the value is set to True, i.e. the graph is being drawn.
+    title : str, optional
+        The top legend of the graph.
+    color : str, optional
+        The color of the inner area of the set of solutions.
+    bounds : array_like, optional
+        Borders of the drawing area. The first element of the array is responsible for the lower faces
+        on the OX and OY axes, and the second for the upper ones. Thus, in order to OX
+        lay within [-2, 2], and OY within [-3, 4], it is necessary to set bounds as [[-2, -3], [2, 4]].
+    alpha : float, optional
+        Transparency of the graph.
+    s : float, optional
+        How big are the points of the vertices.
+    size : tuple, optional
+        The size of the drawing window.
+    save : bool, optional
+        If the value is True, the graph is saved.
 
-            A: float, array_like
-                Matrix of a system of linear algebraic inequalities.
+    Returns
+    -------
+    out : list
+        Returns a list of ordered vertices.
+        If show = True, then the graph is drawn.
 
-            b: float, array_like
-                The vector of the right part of the system of linear algebraic inequalities.
-
-            show: bool, optional
-                This parameter is responsible for whether a set of solutions will be shown.
-                By default, the value is set to True, i.e. the graph is being drawn.
-
-            title: str, optional
-                The top legend of the graph.
-
-            color: str, optional
-                The color of the inner area of the set of solutions.
-
-            bounds: array_like, optional
-                Borders of the drawing area. The first element of the array is responsible for the lower faces
-                on the OX and OY axes, and the second for the upper ones. Thus, in order to OX
-                lay within [-2, 2], and OY within [-3, 4], it is necessary to set bounds as [[-2, -3], [2, 4]].
-
-            alpha: float, optional
-                Transparency of the graph.
-
-            s: float, optional
-                How big are the points of the vertices.
-
-            size: tuple, optional
-                The size of the drawing window.
-
-            save: bool, optional
-                If the value is True, the graph is saved.
-
-    Returns:
-
-            out: list
-                Returns a list of ordered vertices.
-                If show = True, then the graph is drawn.
     """
-
     if isinstance(A, INTERVAL_CLASSES) or isinstance(b, INTERVAL_CLASSES):
         raise Exception('Interval type system!')
 
@@ -178,8 +166,10 @@ def lineqs(
     b = np.asarray(b)
 
     n, m = A.shape
-    assert m <= 2, "There should be two columns in matrix A."
-    assert b.shape[0] == n, "The size of the matrix A must be consistent with the size of the vector of the right part of b."
+    if not (m <= 2):
+        raise ValueError("There should be two columns in matrix A.")
+    if not (b.shape[0] == n):
+        raise ValueError("The size of the matrix A must be consistent with the size of the vector of the right part of b.")
 
     A, b, cnmty = clear_zero_rows(A, b)
 
@@ -234,61 +224,48 @@ def IntLinIncR2(
         size=(15, 15), 
         save=False
     ):
-    """
-    The function visualizes a set of solutions of an interval system of linear
-    algebraic equations A x = b with two variables by the boundary value method
-    intervals, and also outputs the vertices of the set of solutions.
+    """Compute and optionally plot planar solution sets of interval systems.
 
     If the set of solutions is unlimited, then the algorithm independently
     selects the rendering boundaries.
 
-    Parameters:
+    Parameters
+    ----------
+    A : Interval
+        Square or rectangular interval coefficient matrix.
+    b : Interval
+        Interval right-hand side with one entry per equation.
+    show : bool, optional
+        This parameter is responsible for whether a set of solutions will be shown.
+        By default, the value is set to True, i.e. the graph is being drawn.
+    title : str, optional
+        The top legend of the graph.
+    consistency : str, optional
+        A parameter for selecting the type of a set of solutions.
+        If consistency = "uni", then the function returns the united set of the solution.
+        If consistency = "tol", then the tolerance set of the solution.
+    bounds : array_like, optional
+        Borders of the drawing area. The first element of the array is responsible for the lower faces
+        on the OX and OY axes, and the second for the upper ones. Thus, in order to OX
+        lay within [-2, 2], and OY within [-3, 4], it is necessary to set bounds as [[-2, -3], [2, 4]].
+    color : str, optional
+        The color of the inner area of the set of solutions.
+    alpha : float, optional
+        Transparency of the graph.
+    s : float, optional
+        How big are the points of the vertices.
+    size : tuple, optional
+        The size of the drawing window.
+    save : bool, optional
+        If the value is True, the graph is saved.
 
-            A: Interval
-                The input interval matrix of ISLAE, which can be either square or rectangular.
+    Returns
+    -------
+    out : list
+        Returns a list of ordered vertices in each orthant starting from the first
+        and making a detour in a positive direction. If show = True, then the graph is drawn.
 
-            b: Interval
-                The interval vector of the right part of the ISLAE.
-
-            show: bool, optional
-                This parameter is responsible for whether a set of solutions will be shown.
-                By default, the value is set to True, i.e. the graph is being drawn.
-
-            title: str, optional
-                The top legend of the graph.
-
-            consistency: str, optional
-                A parameter for selecting the type of a set of solutions.
-                If consistency = "uni", then the function returns the united set of the solution.
-                If consistency = "tol", then the tolerance set of the solution.
-
-            bounds: array_like, optional
-                Borders of the drawing area. The first element of the array is responsible for the lower faces
-                on the OX and OY axes, and the second for the upper ones. Thus, in order to OX
-                lay within [-2, 2], and OY within [-3, 4], it is necessary to set bounds as [[-2, -3], [2, 4]].
-
-            color: str, optional
-                The color of the inner area of the set of solutions.
-
-            alpha: float, optional
-                Transparency of the graph.
-
-            s: float, optional
-                How big are the points of the vertices.
-
-            size: tuple, optional
-                The size of the drawing window.
-
-            save: bool, optional
-                If the value is True, the graph is saved.
-
-    Returns:
-
-            out: list
-                Returns a list of ordered vertices in each ortant starting from the first
-                and making a detour in a positive direction. If show = True, then the graph is drawn.
     """
-
     if not (isinstance(A, INTERVAL_CLASSES) or isinstance(b, INTERVAL_CLASSES)):
         return lineqs(A, b, show=show, title=title, color=color, bounds=bounds,
                       alpha=alpha, s=s, size=size, save=save)
@@ -297,8 +274,10 @@ def IntLinIncR2(
     vertices = []
     n, m = A.shape
 
-    assert m <= 2, "There should be two columns in matrix A."
-    assert b.shape[0] == n, "The size of the matrix A must be consistent with the size of the vector of the right part of b."
+    if not (m <= 2):
+        raise ValueError("There should be two columns in matrix A.")
+    if not (b.shape[0] == n):
+        raise ValueError("The size of the matrix A must be consistent with the size of the vector of the right part of b.")
 
     def algo(bounds):
         for ort in range(4):
@@ -359,52 +338,40 @@ def lineqs3D(
         size=(8, 8),
         bounds=None
     ):
-    """
-    The function visualizes the set of solutions of a system of linear algebraic
-    inequalities A x >= b with three variables by the method of boundary intervals, and
-    also outputs the vertices of the set of solutions.
+    """Compute and optionally plot the faces of A x >= b in three dimensions.
 
     If the set of solutions is unlimited, then the algorithm independently
     selects the rendering boundaries.
 
+    Parameters
+    ----------
+    A : float, array_like
+        Matrix of a system of linear algebraic inequalities.
+    b : float, array_like
+        The vector of the right part of the system of linear algebraic inequalities.
+    show : bool, optional
+        This parameter is responsible for whether a set of solutions will be shown.
+        By default, the value is set to True, i.e. the graph is being drawn.
+    color : str, optional
+        The color of the inner area of the set of solutions.
+    bounds : array_like, optional
+        Borders of the drawing area. The first element of the array is responsible
+        for the lower faces along the axes OX, OY and OZ, and the second for the upper ones.
+        Thus, in order for OX to lie within [-2, 2], OY within [-3, 4], and OZ within [1, 5],
+        it is necessary to set bounds as [[-2, -3, 1], [2, 4, 5]].
+    alpha : float, optional
+        Transparency of the graph.
+    s : float, optional
+        How big are the points of the vertices.
+    size : tuple, optional
+        The size of the drawing window.
 
-    Parameters:
+    Returns
+    -------
+    out : list
+        Ordered vertices of each face.
 
-        A: float, array_like
-            Matrix of a system of linear algebraic inequalities.
-
-        b: float, array_like
-            The vector of the right part of the system of linear algebraic inequalities.
-
-        show: bool, optional
-            This parameter is responsible for whether a set of solutions will be shown.
-            By default, the value is set to True, i.e. the graph is being drawn.
-
-        color: str, optional
-            The color of the inner area of the set of solutions.
-
-        bounds: array_like, optional
-            Borders of the drawing area. The first element of the array is responsible
-            for the lower faces along the axes OX, OY and OZ, and the second for the upper ones.
-            Thus, in order for OX to lie within [-2, 2], OY within [-3, 4], and OZ within [1, 5],
-            it is necessary to set bounds as [[-2, -3, 1], [2, 4, 5]].
-
-        alpha: float, optional
-            Transparency of the graph.
-
-        s: float, optional
-            How big are the points of the vertices.
-
-        size: tuple, optional
-            The size of the drawing window.
-
-    Returns:
-
-        out: list
-            Returns a list of ordered vertices.
-            If show = True, then the graph is drawn.
     """
-
     A = np.asarray(A)
     b = np.asarray(b)
 
@@ -412,8 +379,10 @@ def lineqs3D(
     A, b = non_repeat(A, b)
 
     n, m = A.shape
-    assert m == 3, "There should be three columns in matrix A."
-    assert b.shape[0] == n, "The size of the matrix A must be consistent with the size of the vector of the right part of b."
+    if not (m == 3):
+        raise ValueError("There should be three columns in matrix A.")
+    if not (b.shape[0] == n):
+        raise ValueError("The size of the matrix A must be consistent with the size of the vector of the right part of b.")
 
     V = []
     PP = []
@@ -540,57 +509,47 @@ def IntLinIncR3(
         bounds=None, 
         zero_lvl=True
     ):
-    """
-    The function visualizes a set of solutions of an interval system of linear
-    algebraic equations A x = b with three variables by the boundary value method
-    intervals, and also outputs the vertices of the set of solutions.
+    """Compute and optionally plot three-dimensional interval solution sets.
 
     If the set of solutions is unlimited, then the algorithm independently
     selects the rendering boundaries.
 
+    Parameters
+    ----------
+    A : Interval
+        Square or rectangular interval coefficient matrix.
+    b : Interval
+        Interval right-hand side with one entry per equation.
+    show : bool, optional
+        This parameter is responsible for whether a set of solutions will be shown.
+        By default, the value is set to True, i.e. the graph is being drawn.
+    consistency : str, optional
+        A parameter for selecting the type of a set of solutions.
+        If consistency = "uni", then the function returns the united set of the solution.
+        If consistency = "tol", then the tolerance set of the solution.
+    bounds : array_like, optional
+        Borders of the drawing area. The first element of the array is responsible
+        for the lower faces along the axes OX, OY and OZ, and the second for the upper ones.
+        Thus, in order for OX to lie within [-2, 2], OY within [-3, 4], and OZ within [1, 5],
+        it is necessary to set bounds as [[-2, -3, 1], [2, 4, 5]].
+    color : str, optional
+        The color of the inner area of the set of solutions.
+    alpha : float, optional
+        Transparency of the graph.
+    s : float, optional
+        How big are the points of the vertices.
+    size : tuple, optional
+        The size of the drawing window.
+    zero_lvl : bool, optional
+        Hide internal faces in coordinate planes when the set spans both sides.
 
-    Parameters:
+    Returns
+    -------
+    out : list
+        Returns a list of ordered vertices in each orthant starting from the first
+        and making a detour in a positive direction. If show = True, then the graph is drawn.
 
-        A: Interval
-            The input interval matrix of ISLAE, which can be either square or rectangular.
-
-        b: Interval
-            The interval vector of the right part of the ISLAE.
-
-        show: bool, optional
-            This parameter is responsible for whether a set of solutions will be shown.
-            By default, the value is set to True, i.e. the graph is being drawn.
-
-        consistency: str, optional
-            A parameter for selecting the type of a set of solutions.
-            If consistency = "uni", then the function returns the united set of the solution.
-            If consistency = "tol", then the tolerance set of the solution.
-
-        bounds: array_like, optional
-            Borders of the drawing area. The first element of the array is responsible
-            for the lower faces along the axes OX, OY and OZ, and the second for the upper ones.
-            Thus, in order for OX to lie within [-2, 2], OY within [-3, 4], and OZ within [1, 5],
-            it is necessary to set bounds as [[-2, -3, 1], [2, 4, 5]].
-
-        color: str, optional
-            The color of the inner area of the set of solutions.
-
-        alpha: float, optional
-            Transparency of the graph.
-
-        s: float, optional
-            How big are the points of the vertices.
-
-        size: tuple, optional
-            The size of the drawing window.
-
-    Returns:
-
-        out: list
-            Returns a list of ordered vertices in each ortant starting from the first
-            and making a detour in a positive direction. If show = True, then the graph is drawn.
     """
-
     if not (isinstance(A, INTERVAL_CLASSES) or isinstance(b, INTERVAL_CLASSES)):
         return lineqs3D(A, b, show=False, color=color,
                         alpha=alpha, s=s, size=size, bounds=bounds)
@@ -600,8 +559,10 @@ def IntLinIncR3(
     vertices = []
     n, m = A.shape
 
-    assert m <= 3, "There should be three columns in matrix A."
-    assert b.shape[0] == n, "The size of the matrix A must be consistent with the size of the vector of the right part of b."
+    if not (m <= 3):
+        raise ValueError("There should be three columns in matrix A.")
+    if not (b.shape[0] == n):
+        raise ValueError("The size of the matrix A must be consistent with the size of the vector of the right part of b.")
 
     def algo(bounds):
         gxmin, gymin, gzmin = infinity, infinity, infinity

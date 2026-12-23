@@ -4,37 +4,38 @@ from ..kernel.real_intervals import Interval
 
 
 def Subdiff(A, b, tol=1e-12, maxiter=500, tau=1, norm_min_val=1e-12):
+    """Solve a square interval system by the subdifferential Newton method.
+
+    Parameters
+    ----------
+    A : Interval
+        Square interval coefficient matrix.
+    b : Interval
+        Interval right-hand side with one entry per equation.
+    tol : float, optional
+        An error that determines when further iterations of the algorithm are not required,
+        i.e. their distance between the solution at iteration k and the solution at iteration k+1
+        is "close enough" to zero.
+    maxiter : int, optional
+        The maximum number of iterations.
+    tau : float, optional
+        Multiplier of the Newton step.
+    norm_min_val : float, optional
+        Use unit scaling when the solution norm is below this threshold.
+
+    Returns
+    -------
+    out : Interval
+        Returns an interval vector, which, after substituting into the system of equations
+        and performing all operations according to the rules of arithmetic and analysis,
+        turns the equations into true equalities.
+
+    Raises
+    ------
+    ValueError
+        If A is not square or the length of b differs from the order of A.
+
     """
-    Subdifferential Newton method.
-
-    Parameters:
-
-        A: Interval
-            The input interval matrix of ISLAE, which can be either square or rectangular.
-
-        b: Interval
-            The interval vector of the right part of the ISLAE.
-
-        tol: float, optional
-            An error that determines when further iterations of the algorithm are not required,
-            i.e. their distance between the solution at iteration k and the solution at iteration k+1
-            is "close enough" to zero.
-
-
-        maxiter: int, optional
-            The maximum number of iterations.
-
-        ...
-
-    Returns:
-
-        out: Interval
-            Returns an interval vector, which, after substituting into the system of equations
-            and performing all operations according to the rules of arithmetic and analysis,
-            turns the equations into true equalities.
-    """
-
-
     def superMatrix(A):
         Amid = A.mid
         index = Amid >= 0
@@ -124,8 +125,10 @@ def Subdiff(A, b, tol=1e-12, maxiter=500, tau=1, norm_min_val=1e-12):
 
     n, m = A.shape
 
-    assert n == m, "matrix is not square"
-    assert m == b.shape[0], "mismatch of matrix and vector dimensions"
+    if not (n == m):
+        raise ValueError("matrix is not square")
+    if not (m == b.shape[0]):
+        raise ValueError("mismatch of matrix and vector dimensions")
 
     F = superMatrix(A)
     xx = np.zeros(2*n)
