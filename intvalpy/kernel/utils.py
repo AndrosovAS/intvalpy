@@ -1,6 +1,6 @@
 import numpy as np
 
-from .real_intervals import Interval, ARITHMETICS, INTERVAL_CLASSES
+from .real_intervals import ARITHMETICS, INTERVAL_CLASSES
 from .preprocessing import asinterval
 
 
